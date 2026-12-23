@@ -15,6 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
 :root{
   --g1:#3c701d;
@@ -270,13 +272,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   left:50%;
   bottom:calc(18px + env(safe-area-inset-bottom,0px));
   transform:translate(-50%,8px);
-  max-width:min(92vw,520px);
+  max-width:min(92vw,540px);
   background:#1c2418;
   color:#fff;
   padding:11px 18px;
   border-radius:7px;
   border-left:4px solid var(--g2);
-  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  box-shadow:0 10px 30px rgba(0,0,0,.38);
   font:500 13.5px/1.4 var(--body);
   opacity:0;
   pointer-events:none;
@@ -665,8 +667,60 @@ tr.combo-open{position:relative;z-index:45}
   letter-spacing:.02em;
 }
 
-/* Print-only mirrors */
+/* Print & PDF-export text mirrors */
 .print-val{display:none;white-space:pre-wrap;overflow-wrap:anywhere;font:500 9.5pt/1.35 var(--body);color:var(--ink)}
+
+/* Off-screen A4 host for crisp PDF generation regardless of screen size */
+#pdfHost{
+  position:fixed;
+  left:-12000px;
+  top:0;
+  width:794px;
+  background:#fff;
+  pointer-events:none;
+  z-index:-10;
+}
+.sheet.pdf-render{
+  --px:38px;
+  width:794px!important;
+  max-width:794px!important;
+  margin:0!important;
+  padding:0 38px 26px!important;
+  box-shadow:none!important;
+  background:#fff!important;
+}
+.sheet.pdf-render::before{margin:0 -38px 18px!important}
+.sheet.pdf-render .foot{margin:16px -38px -26px!important}
+.sheet.pdf-render .micro{display:block!important;padding-top:6px}
+.sheet.pdf-render .lh{flex-direction:row!important;align-items:center!important;justify-content:space-between!important;padding-bottom:14px!important}
+.sheet.pdf-render .lh img{height:42px!important;max-width:50%!important}
+.sheet.pdf-render .title-row{margin:14px 0 12px!important}
+.sheet.pdf-render h1{font-size:15pt!important}
+.sheet.pdf-render .rcpt-pill{width:auto!important;font-size:8.2pt!important}
+.sheet.pdf-render table.req-table{display:table!important;width:100%!important;border:1px solid var(--g-line)!important;border-top:2px solid var(--g1)!important;margin-bottom:10px!important}
+.sheet.pdf-render table.req-table colgroup{display:table-column-group!important}
+.sheet.pdf-render table.req-table thead{display:table-header-group!important}
+.sheet.pdf-render table.req-table tbody{display:table-row-group!important}
+.sheet.pdf-render table.req-table tr{display:table-row!important;border:0!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+.sheet.pdf-render table.req-table td{display:table-cell!important;padding:5.5px 8px!important;border-bottom:1px solid var(--g-line)!important;border-right:1px solid #e4edd7!important;vertical-align:middle!important;width:auto!important}
+.sheet.pdf-render table.req-table td:last-child{border-right:0!important}
+.sheet.pdf-render table.req-table tr.sec-row td{padding:6px 9px!important;font-size:8.5pt!important;border-top:1.5px solid var(--g1)!important;border-right:0!important}
+.sheet.pdf-render td.f-label{font-size:9pt!important;padding:5.5px 8px!important;border-radius:0!important}
+.sheet.pdf-render td.f-hint{display:table-cell!important;font-size:8.2pt!important;padding:5.5px 8px!important;background:#fafcf7!important}
+.sheet.pdf-render td.f-input{padding:5.5px 8px!important;border-radius:0!important}
+.sheet.pdf-render .no-print,
+.sheet.pdf-render .submit-panel,
+.sheet.pdf-render .cbtn,
+.sheet.pdf-render .clist,
+.sheet.pdf-render .cert-group,
+.sheet.pdf-render .err-msg,
+.sheet.pdf-render .req-star,
+.sheet.pdf-render input,
+.sheet.pdf-render textarea,
+.sheet.pdf-render select,
+.sheet.pdf-render .price-wrap{display:none!important}
+.sheet.pdf-render .print-val{display:block!important;font-size:9.3pt!important;line-height:1.35!important}
+.sheet.pdf-render .legal{margin-top:14px!important;padding-top:8px!important;font-size:7.2pt!important}
 
 /* Mobile optimization (screen-only so mobile PDF/Print keeps clean A4 table) */
 @media screen and (max-width:740px){
@@ -688,25 +742,24 @@ tr.combo-open{position:relative;z-index:45}
   .btns button.primary{grid-column:1 / -1;padding:11px 12px;font-size:13px}
 
   .micro{display:none}
-  .sheet{
+  .sheet:not(.pdf-render){
     margin:0;
     box-shadow:none;
     padding:0 14px calc(22px + env(safe-area-inset-bottom,0px));
   }
-  .sheet::before{margin:0 -14px 14px}
-  .sheet::after{width:95%}
-  .foot{margin:18px -14px calc(-22px - env(safe-area-inset-bottom,0px))}
+  .sheet:not(.pdf-render)::before{margin:0 -14px 14px}
+  .sheet:not(.pdf-render)::after{width:95%}
+  .sheet:not(.pdf-render) .foot{margin:18px -14px calc(-22px - env(safe-area-inset-bottom,0px))}
 
-  .lh{flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px}
-  .lh img{height:36px;max-width:70%}
-  .title-row{margin:14px 0 12px;gap:8px}
-  h1{font-size:14pt}
-  .rcpt-pill{font-size:8.5pt;width:100%;justify-content:flex-start}
+  .sheet:not(.pdf-render) .lh{flex-direction:column;align-items:flex-start;gap:8px;padding-bottom:12px}
+  .sheet:not(.pdf-render) .lh img{height:36px;max-width:70%}
+  .sheet:not(.pdf-render) .title-row{margin:14px 0 12px;gap:8px}
+  .sheet:not(.pdf-render) h1{font-size:14pt}
+  .sheet:not(.pdf-render) .rcpt-pill{font-size:8.5pt;width:100%;justify-content:flex-start}
 
-  /* Transform 3-column table into ergonomic mobile cards */
-  table.req-table,table.req-table tbody{display:block;border:0}
-  table.req-table thead,table.req-table colgroup{display:none}
-  table.req-table tr{
+  .sheet:not(.pdf-render) table.req-table,.sheet:not(.pdf-render) table.req-table tbody{display:block;border:0}
+  .sheet:not(.pdf-render) table.req-table thead,.sheet:not(.pdf-render) table.req-table colgroup{display:none}
+  .sheet:not(.pdf-render) table.req-table tr{
     display:flex;
     flex-direction:column;
     border:1px solid var(--g-line);
@@ -716,71 +769,70 @@ tr.combo-open{position:relative;z-index:45}
     box-shadow:0 1px 3px rgba(28,36,24,.04);
     overflow:visible;
   }
-  table.req-table tr.sec-row{
+  .sheet:not(.pdf-render) table.req-table tr.sec-row{
     border:0;
     border-radius:5px;
     margin:16px 0 10px;
     box-shadow:none;
     overflow:hidden;
   }
-  table.req-table tr.sec-row:first-child{margin-top:0}
-  table.req-table td{
+  .sheet:not(.pdf-render) table.req-table tr.sec-row:first-child{margin-top:0}
+  .sheet:not(.pdf-render) table.req-table td{
     display:block;
     width:100%!important;
     border:0;
     padding:8px 11px;
   }
-  td.f-label{
+  .sheet:not(.pdf-render) td.f-label{
     order:1;
     padding:10px 12px 3px!important;
     font-size:10.5pt;
     border-radius:6px 6px 0 0;
   }
-  td.f-hint{
+  .sheet:not(.pdf-render) td.f-hint{
     order:2;
     padding:0 12px 8px!important;
     background:var(--g-tint);
     font-size:8.8pt;
     border-bottom:1px solid var(--g-line);
   }
-  td.f-hint:empty{display:none}
-  td.f-input{
+  .sheet:not(.pdf-render) td.f-hint:empty{display:none}
+  .sheet:not(.pdf-render) td.f-input{
     order:3;
     padding:10px 12px 12px!important;
     border-radius:0 0 6px 6px;
   }
 
-  /* 16px prevents iOS Safari auto-zoom on focus */
-  .sheet input,.sheet textarea,.sheet select{
+  .sheet:not(.pdf-render) input,.sheet:not(.pdf-render) textarea,.sheet:not(.pdf-render) select{
     font-size:16px;
     min-height:38px;
     padding:6px 4px;
   }
-  .combo input{padding-right:42px}
-  .price-wrap select{
+  .sheet:not(.pdf-render) .combo input{padding-right:42px}
+  .sheet:not(.pdf-render) .price-wrap select{
     min-height:40px;
     padding:6px 26px 6px 10px;
     font-size:15px;
   }
-  .cert-chip{
+  .sheet:not(.pdf-render) .cert-chip{
     padding:8px 12px;
     font-size:13px;
   }
-  .cbtn{width:40px;height:40px}
-  .clist{max-height:46vh}
-  .clist li{padding:13px 14px;font-size:15.5px}
+  .sheet:not(.pdf-render) .cbtn{width:40px;height:40px}
+  .sheet:not(.pdf-render) .clist{max-height:46vh}
+  .sheet:not(.pdf-render) .clist li{padding:13px 14px;font-size:15.5px}
 
   .submit-panel{flex-direction:column;align-items:stretch}
   .submit-actions{display:grid;grid-template-columns:1fr;gap:8px}
   .submit-actions button{width:100%;padding:12px}
 }
 
-/* Clean A4 Print / PDF styling (works identically from Desktop & Mobile) */
+/* Clean A4 Print fallback */
 @media print{
   @page{size:A4;margin:8mm 0}
   html,body{background:#fff!important}
   body.locked *{display:none!important}
-  body::before,#authGate,.bar,#toast,.cbtn,.clist,.submit-panel,.err-msg,.cert-group,.no-print{display:none!important}
+  body::before,#authGate,#pdfHost,.bar,#toast,.cbtn,.clist,.submit-panel,.err-msg,.cert-group,.no-print{display:none!important}
   .sheet{
     margin:0!important;
     max-width:none!important;
@@ -841,7 +893,7 @@ tr.combo-open{position:relative;z-index:45}
   </div>
 </section>
 
-<!-- Main Application (hidden until authenticated) -->
+<!-- Main Application -->
 <div id="app" hidden aria-hidden="true">
   <div class="bar" role="banner">
     <div class="brand">
@@ -852,22 +904,22 @@ tr.combo-open{position:relative;z-index:45}
       </svg>
       <div>
         <b>Struktura zapotrzebowania — AMF Life</b>
-        <small>Wypełnij formularz i wyślij na <strong>k.radchenko@amf-life.pl</strong> lub zapisz jako PDF.</small>
+        <small>Formularz generuje plik PDF i automatycznie wysyła go na <strong>k.radchenko@amf-life.pl</strong>.</small>
       </div>
     </div>
     <div class="btns">
       <button type="button" id="clearBtn" title="Wyczyść wszystkie pola">Wyczyść</button>
       <button type="button" id="copyBtn" title="Kopiuj treść zapotrzebowania">Kopiuj</button>
-      <button type="button" id="printBtn" title="Zapisz jako PDF lub wydrukuj">
+      <button type="button" id="pdfBtn" title="Wygeneruj i pobierz plik PDF">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
-        <span>PDF</span>
+        <span>Pobierz PDF</span>
       </button>
       <button type="button" class="icon-btn" id="lockBtn" title="Zablokuj dostęp hasłem" aria-label="Zablokuj dostęp hasłem">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </button>
       <button type="button" class="primary" id="sendBtn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
-        <span>Wyślij e-mail</span>
+        <span>Wyślij PDF na e-mail</span>
       </button>
     </div>
   </div>
@@ -885,7 +937,7 @@ tr.combo-open{position:relative;z-index:45}
 
     <div class="title-row">
       <h1>Struktura zapotrzebowania<span class="sub">Formularz zgłoszenia zapotrzebowania towarowego</span></h1>
-      <div class="rcpt-pill"><span>Odbiorca:</span> k.radchenko@amf-life.pl</div>
+      <div class="rcpt-pill"><span>Odbiorca PDF:</span> k.radchenko@amf-life.pl</div>
     </div>
 
     <form id="reqForm" novalidate autocomplete="on">
@@ -1150,14 +1202,14 @@ tr.combo-open{position:relative;z-index:45}
 
       <div class="submit-panel no-print">
         <div class="submit-info">
-          <b>Wysyłka formularza:</b><br>
-          Dane zostaną wysłane na adres <strong>k.radchenko@amf-life.pl</strong>. Postęp zapisuje się automatycznie.
+          <b>Automatyczna wysyłka PDF:</b><br>
+          Wygenerowany plik PDF zostanie wysłany bezpośrednio na <strong>k.radchenko@amf-life.pl</strong> bez otwierania programu pocztowego.
         </div>
         <div class="submit-actions">
-          <button type="button" id="mailtoBtn" title="Otwórz w programie pocztowym">Otwórz w poczcie</button>
+          <button type="button" id="pdfBtnBottom" title="Zapisz plik PDF na urządzeniu">Pobierz PDF</button>
           <button type="submit" class="primary" id="submitBtn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
-            <span>Wyślij na k.radchenko@amf-life.pl</span>
+            <span>Wyślij PDF na k.radchenko@amf-life.pl</span>
           </button>
         </div>
       </div>
@@ -1168,6 +1220,7 @@ tr.combo-open{position:relative;z-index:45}
   </main>
 </div>
 
+<div id="pdfHost" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1175,20 +1228,20 @@ tr.combo-open{position:relative;z-index:45}
   'use strict';
 
   const RECIPIENT = 'k.radchenko@amf-life.pl';
-  const STORAGE_KEY = 'amf_life_zapotrzebowanie_v3';
-  const AUTH_SESSION_KEY = 'amf_life_auth_session_v3';
+  const STORAGE_KEY = 'amf_life_zapotrzebowanie_v4';
+  const AUTH_SESSION_KEY = 'amf_life_auth_session_v4';
   const PASS_HASH = 'eba6280d33dacd0077b6599703a49ce12dfc9b1bff3ef7fdf00d7115b3c2afb2';
-  const FORMSUBMIT_URL = 'https://formsubmit.co/ajax/' + RECIPIENT;
+  const API_ENDPOINT = '/api/send-pdf';
 
   const $ = id => document.getElementById(id);
 
-  /* Reuse single embedded logo to keep HTML ~38 KB lighter */
+  /* Reuse single embedded logo */
   const authLogoEl = $('authLogo');
   const sheetLogoEl = $('sheetLogo');
   if (authLogoEl && sheetLogoEl) sheetLogoEl.src = authLogoEl.src;
 
   /* =========================================================
-     1. COMPACT SHA-256 (works on Vercel HTTPS and file://)
+     1. COMPACT SHA-256 (works everywhere)
      ========================================================= */
   function sha256(str) {
     const utf8 = unescape(encodeURIComponent(str));
@@ -1337,14 +1390,16 @@ tr.combo-open{position:relative;z-index:45}
   /* =========================================================
      3. MAIN FORM LOGIC
      ========================================================= */
+  const sheetEl = $('sheet');
+  const pdfHost = $('pdfHost');
   const form = $('reqForm');
   const toastEl = $('toast');
   const microEl = $('micro');
   const sendBtn = $('sendBtn');
   const submitBtn = $('submitBtn');
-  const mailtoBtn = $('mailtoBtn');
+  const pdfBtn = $('pdfBtn');
+  const pdfBtnBottom = $('pdfBtnBottom');
   const copyBtn = $('copyBtn');
-  const printBtn = $('printBtn');
   const clearBtn = $('clearBtn');
   const textareas = Array.from(form.querySelectorAll('textarea'));
   const certInputs = Array.from(document.querySelectorAll('#certGroup input[type="checkbox"]'));
@@ -1352,17 +1407,32 @@ tr.combo-open{position:relative;z-index:45}
   let toastTimer = null;
   let saveTimer = null;
   let resizeRaf = 0;
+  let busy = false;
 
   if (microEl) {
     microEl.textContent = 'AMF LIFE SP. Z O.O. • STRUKTURA ZAPOTRZEBOWANIA • DOKUMENT HANDLOWY • '.repeat(8);
   }
 
-  function showToast(msg, isErr = false, duration = 3800) {
+  function showToast(msg, isErr = false, duration = 4200) {
     toastEl.textContent = msg;
     toastEl.classList.toggle('err', isErr);
     toastEl.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('on'), duration);
+  }
+
+  function setBusy(state, label = '') {
+    busy = state;
+    [sendBtn, submitBtn, pdfBtn, pdfBtnBottom].forEach(b => { if (b) b.disabled = state; });
+    const sendSpan = sendBtn.querySelector('span');
+    const subSpan = submitBtn.querySelector('span');
+    if (state && label) {
+      if (sendSpan) sendSpan.textContent = label;
+      if (subSpan) subSpan.textContent = label;
+    } else {
+      if (sendSpan) sendSpan.textContent = 'Wyślij PDF na e-mail';
+      if (subSpan) subSpan.textContent = 'Wyślij PDF na ' + RECIPIENT;
+    }
   }
 
   function formatDatePL(iso) {
@@ -1383,6 +1453,15 @@ tr.combo-open{position:relative;z-index:45}
     const cleaned = String(raw || '').trim().replace(/\s+/g, '').replace(',', '.');
     if (!/^\d+(\.\d+)?$/.test(cleaned)) return NaN;
     return parseFloat(cleaned);
+  }
+
+  function sanitizeFilenamePart(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 36) || 'AMF_Life';
   }
 
   function resizeTextarea(ta) {
@@ -1429,7 +1508,7 @@ tr.combo-open{position:relative;z-index:45}
     };
   }
 
-  function syncPrintMirrors() {
+  function syncPrintMirrors(root = form) {
     const d = getFormData();
     const map = {
       f_data: d.data_wniosku || '—',
@@ -1453,7 +1532,7 @@ tr.combo-open{position:relative;z-index:45}
       f_oferta: d.oferta || '—'
     };
     Object.entries(map).forEach(([key, val]) => {
-      const el = form.querySelector(`.print-val[data-mirror="${key}"]`);
+      const el = root.querySelector(`.print-val[data-mirror="${key}"]`);
       if (el) el.textContent = val;
     });
   }
@@ -1647,7 +1726,112 @@ tr.combo-open{position:relative;z-index:45}
     return true;
   }
 
-  /* Email text builder */
+  /* =========================================================
+     4. REAL A4 PDF GENERATOR (jsPDF + html2canvas)
+     ========================================================= */
+  async function generatePdfArtifact(d) {
+    if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
+      throw new Error('Biblioteki PDF jeszcze się ładują lub brak połączenia z internetem. Odśwież stronę i spróbuj ponownie.');
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+
+    closeAllCombos();
+    const clone = sheetEl.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.classList.add('pdf-render');
+    syncPrintMirrors(clone);
+    pdfHost.innerHTML = '';
+    pdfHost.appendChild(clone);
+
+    try {
+      const canvas = await window.html2canvas(clone, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        width: 794,
+        windowWidth: 794,
+        logging: false
+      });
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: 'p',
+        unit: 'mm',
+        format: 'a4',
+        compress: true
+      });
+
+      const pageW = 210;
+      const pageH = 297;
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      const rawH = (canvas.height * pageW) / canvas.width;
+
+      if (rawH <= pageH) {
+        pdf.addImage(imgData, 'JPEG', 0, 0, pageW, rawH, undefined, 'FAST');
+      } else if (rawH <= 345) {
+        /* Slightly taller than 1 page: scale proportionally to keep clean 1-page A4 document */
+        const scale = pageH / rawH;
+        const fitW = pageW * scale;
+        const xOff = (pageW - fitW) / 2;
+        pdf.addImage(imgData, 'JPEG', xOff, 0, fitW, pageH, undefined, 'FAST');
+      } else {
+        /* Very long text: paginate cleanly across A4 pages */
+        let heightLeft = rawH;
+        let position = 0;
+        pdf.addImage(imgData, 'JPEG', 0, position, pageW, rawH, undefined, 'FAST');
+        heightLeft -= pageH;
+        while (heightLeft > 1) {
+          position -= pageH;
+          pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', 0, position, pageW, rawH, undefined, 'FAST');
+          heightLeft -= pageH;
+        }
+      }
+
+      const datePart = d.data_raw || todayISO();
+      const clientPart = sanitizeFilenamePart(d.klient || d.produkt);
+      const filename = `Zapotrzebowanie_${datePart}_${clientPart}.pdf`;
+
+      const dataUri = pdf.output('datauristring');
+      const base64 = dataUri.slice(dataUri.indexOf(',') + 1);
+      const blob = pdf.output('blob');
+      return { blob, base64, filename };
+    } finally {
+      pdfHost.innerHTML = '';
+    }
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function handleDownloadPdf() {
+    if (busy) return;
+    const d = getFormData();
+    setBusy(true, 'Generowanie PDF...');
+    showToast('Generowanie pliku PDF...', false, 8000);
+    try {
+      const { blob, filename } = await generatePdfArtifact(d);
+      triggerBlobDownload(blob, filename);
+      showToast(`Pobrano plik: ${filename}`);
+    } catch (err) {
+      showToast(err.message || 'Nie udało się wygenerować PDF.', true, 5500);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* Email text & HTML summary builder */
   function buildEmailContent(d) {
     const subject = `Zapotrzebowanie: ${d.produkt} (${d.ilosc} t) — ${d.klient} | ${d.data_wniosku}`;
     const body = [
@@ -1687,99 +1871,95 @@ tr.combo-open{position:relative;z-index:45}
     return { subject, body };
   }
 
-  function openMailto(d) {
-    const { subject, body } = buildEmailContent(d);
-    const mailtoUrl = `mailto:${RECIPIENT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    if (mailtoUrl.length > 1950 && navigator.clipboard) {
-      navigator.clipboard.writeText(body).catch(() => {});
-      window.location.href = `mailto:${RECIPIENT}?subject=${encodeURIComponent(subject)}`;
-      showToast('Treść skopiowana do schowka — wklej w otwartej wiadomości.', false, 5000);
-    } else {
-      window.location.href = mailtoUrl;
-      showToast(`Otwarto program pocztowy dla ${RECIPIENT}.`);
-    }
-  }
-
-  async function handleSend(forceMailto = false) {
+  /* =========================================================
+     5. AUTOMATIC PDF EMAIL SENDING VIA VERCEL /api/send-pdf
+     (No mailto:, no mail client popup!)
+     ========================================================= */
+  async function handleSendPdf() {
+    if (busy) return;
     if (!validateForm()) return;
-    const d = getFormData();
 
-    if (forceMailto || window.location.protocol === 'file:' || !navigator.onLine) {
-      openMailto(d);
+    if (window.location.protocol === 'file:') {
+      showToast('Automatyczna wysyłka PDF działa po wgraniu projektu na Vercel (HTTPS).', true, 6500);
+      return;
+    }
+    if (!navigator.onLine) {
+      showToast('Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie.', true, 5000);
       return;
     }
 
-    const { subject } = buildEmailContent(d);
-    const payload = {
-      _subject: subject,
-      _template: 'table',
-      _captcha: 'false',
-      _honey: '',
-      '1. Data złożenia wniosku': d.data_wniosku || '-',
-      '1. Menedżer inicjujący (Sprzedaż)': d.menedzer || '-',
-      '1. Klient docelowy': d.klient || '-',
-      '2. Nazwa produktu': d.produkt || '-',
-      '2. Ilość (Tony)': d.ilosc ? `${d.ilosc} t` : '-',
-      '2. Tolerancja wagowa (+/- %)': d.tolerancja || '-',
-      '2. Rodzaj opakowania': d.opakowanie || '-',
-      '2. Wymagania jakościowe': d.jakosc || '-',
-      '2. Wymagane certyfikaty': d.certyfikaty || '-',
-      '3. Okres wysyłki / Realizacji': d.okres || '-',
-      '3. Numer weterynaryjny': d.weterynaryjny || '-',
-      '3. Miejsce docelowe': d.adres || '-',
-      '3. Preferowany środek transportu': d.transport || '-',
-      '4. Cena docelowa (Target Price)': d.cena || '-',
-      '4. Warunki płatności': d.platnosc || '-',
-      '4. Dodatkowe uwagi': d.uwagi || '-',
-      '5. Odpowiedzialny Kupiec (Buyer)': d.kupiec || '-',
-      '5. Status zgłoszenia': d.status || '-',
-      '5. Informacja zwrotna / Oferta': d.oferta || '-'
-    };
+    const d = getFormData();
+    const { subject, body } = buildEmailContent(d);
+    let artifact = null;
 
-    sendBtn.disabled = true;
-    submitBtn.disabled = true;
-    showToast('Wysyłanie zapotrzebowania...', false, 12000);
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    setBusy(true, 'Generowanie PDF...');
+    showToast('Generowanie dokumentu PDF...', false, 15000);
 
     try {
-      const res = await fetch(FORMSUBMIT_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      });
-      const data = await res.json().catch(() => ({}));
-      const msg = String(data.message || '');
+      artifact = await generatePdfArtifact(d);
 
-      if (res.ok && (data.success === 'true' || data.success === true)) {
-        showToast(`Wysłano pomyślnie na ${RECIPIENT}!`, false, 5000);
-      } else if (/activat/i.test(msg)) {
-        showToast(`Na ${RECIPIENT} wysłano jednorazowy link aktywacyjny — potwierdź go na poczcie i wyślij ponownie.`, false, 8000);
-      } else {
-        openMailto(d);
+      setBusy(true, 'Wysyłanie PDF...');
+      showToast(`Wysyłanie ${artifact.filename} na ${RECIPIENT}...`, false, 20000);
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+
+      let res;
+      try {
+        res = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Auth-Token': PASS_HASH
+          },
+          body: JSON.stringify({
+            subject,
+            text: body,
+            filename: artifact.filename,
+            pdfBase64: artifact.base64,
+            meta: {
+              data_wniosku: d.data_wniosku,
+              menedzer: d.menedzer,
+              klient: d.klient,
+              produkt: d.produkt,
+              ilosc: d.ilosc,
+              cena: d.cena
+            }
+          }),
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timer);
       }
-    } catch (_) {
-      openMailto(d);
+
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.ok) {
+        showToast(`Plik PDF (${artifact.filename}) został wysłany na ${RECIPIENT}!`, false, 5500);
+      } else {
+        const msg = data.error || `Błąd serwera (${res.status}). Sprawdź konfigurację poczty w Vercel.`;
+        showToast(msg, true, 8000);
+      }
+    } catch (err) {
+      const msg = err && err.name === 'AbortError'
+        ? 'Przekroczono czas oczekiwania na serwer poczty. Spróbuj ponownie.'
+        : (err && err.message) || 'Błąd podczas generowania lub wysyłki PDF.';
+      showToast(msg, true, 7000);
     } finally {
-      clearTimeout(timer);
-      sendBtn.disabled = false;
-      submitBtn.disabled = false;
+      setBusy(false);
     }
   }
 
   /* Event listeners */
   form.addEventListener('submit', e => {
     e.preventDefault();
-    handleSend(false);
+    handleSendPdf();
   });
 
-  sendBtn.addEventListener('click', () => handleSend(false));
-  mailtoBtn.addEventListener('click', () => handleSend(true));
+  sendBtn.addEventListener('click', handleSendPdf);
+  pdfBtn.addEventListener('click', handleDownloadPdf);
+  pdfBtnBottom.addEventListener('click', handleDownloadPdf);
 
   copyBtn.addEventListener('click', async () => {
     const d = getFormData();
@@ -1801,12 +1981,7 @@ tr.combo-open{position:relative;z-index:45}
     }
   });
 
-  printBtn.addEventListener('click', () => {
-    syncPrintMirrors();
-    window.print();
-  });
-
-  window.addEventListener('beforeprint', syncPrintMirrors);
+  window.addEventListener('beforeprint', () => syncPrintMirrors(form));
 
   clearBtn.addEventListener('click', () => {
     if (!confirm('Czy na pewno wyczyścić wszystkie pola formularza?')) return;
